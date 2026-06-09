@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F766E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kostlog">
+<title>Min Kostlog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F7F5; --surface:#FFFFFF; --surface-2:#F0F2EE; --surface-3:#EAEDE8;
+  --ink:#191C1A; --ink-soft:#5A615C; --ink-faint:#8C938D;
+  --line:#E3E6E1; --line-strong:#D2D7CF;
+  --accent:#0F766E; --accent-press:#0B5C55; --accent-soft:#D7EBE7;
+  --protein:#2563EB; --protein-soft:#DCE6FD;
+  --carb:#D97706; --carb-soft:#FBEAD2;
+  --fat:#9333EA; --fat-soft:#EEDCFB;
+  --over:#DC2626; --ok:#16A34A;
+  --r-lg:18px; --r-md:13px; --r-sm:9px;
+  --shadow:0 1px 2px rgba(25,28,26,.05), 0 4px 16px rgba(25,28,26,.05);
+  --shadow-pop:0 8px 40px rgba(25,28,26,.16);
+  --maxw:560px;
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --display:'Space Grotesk','Inter',sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--font); background:var(--bg); color:var(--ink);
+  font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:none;
+}
+.num{font-variant-numeric:tabular-nums;}
+h1,h2,h3{font-family:var(--display); font-weight:600; letter-spacing:-.01em; margin:0;}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; font-size:inherit;}
+input,select,textarea{font-family:inherit; font-size:16px; color:var(--ink);}
+a{color:var(--accent);}
+
+/* App shell */
+#app{max-width:var(--maxw); margin:0 auto; min-height:100vh; min-height:100dvh;
+  padding:calc(var(--safe-t) + 8px) 0 calc(86px + var(--safe-b)) 0; position:relative;}
+.screen{display:none; padding:0 16px; animation:fade .22s ease;}
+.screen.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+/* Header / date nav */
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 4px 14px;}
+.topbar .title{font-family:var(--display); font-size:21px; font-weight:700;}
+.datenav{display:flex; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--line);
+  border-radius:999px; padding:4px; box-shadow:var(--shadow);}
+.datenav button{width:34px; height:34px; border-radius:999px; display:grid; place-items:center; color:var(--ink-soft); font-size:18px;}
+.datenav button:active{background:var(--surface-2);}
+.datenav .dlabel{min-width:118px; text-align:center; font-weight:600; font-size:14px;}
+.datenav .dlabel small{display:block; font-weight:500; color:var(--ink-faint); font-size:11px; letter-spacing:.04em; text-transform:uppercase;}
+
+/* Cards */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+  box-shadow:var(--shadow); padding:16px; margin-bottom:14px;}
+.card.tight{padding:14px;}
+.card-h{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+.card-h h2{font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); font-family:var(--font); font-weight:700;}
+
+/* Signature: energy + macro rings/bars */
+.energy{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:6px;}
+.energy .big{font-family:var(--display); font-size:40px; font-weight:700; line-height:1;}
+.energy .big small{font-size:16px; color:var(--ink-faint); font-weight:500;}
+.energy .right{text-align:right; color:var(--ink-soft); font-size:13px;}
+.energy .right b{display:block; font-size:20px; color:var(--ink); font-family:var(--display);}
+.ebar{height:12px; border-radius:999px; background:var(--surface-3); overflow:hidden; margin:8px 0 18px; position:relative;}
+.ebar>span{display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--accent),#15a394); transition:width .5s cubic-bezier(.2,.8,.2,1);}
+.ebar.over>span{background:linear-gradient(90deg,#e8743a,var(--over));}
+.macros{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;}
+.macro .mtop{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5px;}
+.macro .mname{font-size:12px; font-weight:600; color:var(--ink-soft);}
+.macro .mval{font-size:13px; font-weight:600;}
+.macro .mval small{color:var(--ink-faint); font-weight:500;}
+.mbar{height:7px; border-radius:999px; background:var(--surface-3); overflow:hidden;}
+.mbar>span{display:block; height:100%; border-radius:999px; transition:width .5s cubic-bezier(.2,.8,.2,1);}
+.macro.p .mbar>span{background:var(--protein);} .macro.p .dot{background:var(--protein);}
+.macro.c .mbar>span{background:var(--carb);} .macro.c .dot{background:var(--carb);}
+.macro.f .mbar>span{background:var(--fat);} .macro.f .dot{background:var(--fat);}
+.macro .dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle;}
+
+/* Meals */
+.meal{margin-bottom:12px;}
+.meal-h{display:flex; align-items:center; justify-content:space-between; padding:2px 4px 8px;}
+.meal-h .mt{display:flex; align-items:center; gap:9px;}
+.meal-h .mt .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:var(--surface-2);}
+.meal-h .mt h3{font-size:15px; font-weight:600; font-family:var(--font);}
+.meal-h .kc{font-size:13px; color:var(--ink-soft); font-weight:600;}
+.entry{display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--r-md); padding:11px 12px; margin-bottom:7px; box-shadow:var(--shadow);}
+.entry .info{flex:1; min-width:0;}
+.entry .info .n{font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.entry .info .s{font-size:12px; color:var(--ink-faint);}
+.entry .kc{font-weight:700; font-size:14px; white-space:nowrap;}
+.entry .kc small{color:var(--ink-faint); font-weight:500; font-size:11px;}
+.entry .del{color:var(--ink-faint); width:26px; height:26px; border-radius:7px; display:grid; place-items:center; font-size:15px;}
+.entry .del:active{background:var(--surface-2); color:var(--over);}
+.add-line{display:flex; gap:8px;}
+.add-line button{flex:1; border:1px dashed var(--line-strong); border-radius:var(--r-md); padding:9px;
+  color:var(--ink-soft); font-size:13px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:6px;}
+.add-line button:active{background:var(--surface-2);}
+
+.empty{text-align:center; color:var(--ink-faint); padding:30px 16px; font-size:14px;}
+.empty .ge{font-size:30px; margin-bottom:8px;}
+
+/* Buttons */
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; background:var(--accent);
+  color:#fff; border-radius:var(--r-md); padding:13px 16px; font-weight:600; font-size:15px; width:100%;
+  transition:transform .08s, background .15s;}
+.btn:active{transform:scale(.985); background:var(--accent-press);}
+.btn.sec{background:var(--surface-2); color:var(--ink);}
+.btn.ghost{background:transparent; color:var(--accent); border:1px solid var(--line-strong);}
+.btn.sm{padding:9px 13px; font-size:13px; width:auto;}
+.btn.danger{background:transparent; color:var(--over); border:1px solid #f0cfcf;}
+.btn:disabled{opacity:.5;}
+
+/* Inputs */
+.field{margin-bottom:13px;}
+.field label{display:block; font-size:12px; font-weight:600; color:var(--ink-soft); margin-bottom:5px; letter-spacing:.02em;}
+.inp, select.inp{width:100%; background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--r-md);
+  padding:12px 13px; outline:none; transition:border .15s, box-shadow .15s;}
+.inp:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);}
+.row{display:flex; gap:10px;} .row>*{flex:1;}
+.seg{display:flex; background:var(--surface-2); border-radius:var(--r-md); padding:3px; gap:3px;}
+.seg button{flex:1; padding:9px; border-radius:10px; font-weight:600; font-size:13px; color:var(--ink-soft);}
+.seg button.on{background:var(--surface); color:var(--ink); box-shadow:var(--shadow);}
+
+/* Bottom nav */
+.nav{position:fixed; left:0; right:0; bottom:0; z-index:40;
+  background:rgba(255,255,255,.86); backdrop-filter:saturate(1.4) blur(14px); -webkit-backdrop-filter:saturate(1.4) blur(14px);
+  border-top:1px solid var(--line); padding:8px 0 calc(8px + var(--safe-b));
+  display:flex; justify-content:space-around; max-width:var(--maxw); margin:0 auto;}
+.nav button{display:flex; flex-direction:column; align-items:center; gap:3px; color:var(--ink-faint); flex:1; padding:2px;}
+.nav button .ni{font-size:21px; line-height:1;}
+.nav button .nl{font-size:10.5px; font-weight:600; letter-spacing:.01em;}
+.nav button.on{color:var(--accent);}
+.fab{position:fixed; bottom:calc(78px + var(--safe-b)); right:max(16px, calc((100vw - var(--maxw))/2 + 16px)); z-index:39;
+  width:56px; height:56px; border-radius:50%; background:var(--accent); color:#fff; font-size:28px;
+  display:grid; place-items:center; box-shadow:0 6px 20px rgba(15,118,110,.4); transition:transform .12s;}
+.fab:active{transform:scale(.92);}
+
+/* Sheet / modal */
+.sheet-bg{position:fixed; inset:0; background:rgba(25,28,26,.42); z-index:60; opacity:0; pointer-events:none; transition:opacity .25s;}
+.sheet-bg.show{opacity:1; pointer-events:auto;}
+.sheet{position:fixed; left:0; right:0; bottom:0; z-index:61; background:var(--bg); border-radius:22px 22px 0 0;
+  max-width:var(--maxw); margin:0 auto; transform:translateY(100%); transition:transform .3s cubic-bezier(.2,.85,.25,1);
+  max-height:92vh; max-height:92dvh; display:flex; flex-direction:column; box-shadow:var(--shadow-pop);}
+.sheet.show{transform:translateY(0);}
+.sheet-grip{width:38px; height:4px; border-radius:99px; background:var(--line-strong); margin:9px auto 4px;}
+.sheet-h{display:flex; align-items:center; justify-content:space-between; padding:6px 16px 12px;}
+.sheet-h h2{font-size:18px;}
+.sheet-h .x{width:32px;height:32px;border-radius:99px;background:var(--surface-2);display:grid;place-items:center;color:var(--ink-soft);font-size:17px;}
+.sheet-body{overflow-y:auto; padding:0 16px calc(20px + var(--safe-b)); -webkit-overflow-scrolling:touch;}
+
+/* Search results */
+.searchbar{position:sticky; top:0; background:var(--bg); padding-bottom:10px; z-index:2;}
+.res{display:flex; align-items:center; gap:11px; padding:12px 13px; background:var(--surface);
+  border:1px solid var(--line); border-radius:var(--r-md); margin-bottom:7px; box-shadow:var(--shadow);}
+.res:active{border-color:var(--accent);}
+.res .info{flex:1; min-width:0;}
+.res .info .n{font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.res .info .s{font-size:12px; color:var(--ink-faint);}
+.res .tag{font-size:10px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding:3px 7px; border-radius:6px;}
+.tag.frida{background:var(--accent-soft); color:var(--accent-press);}
+.tag.off{background:var(--carb-soft); color:#9a5800;}
+.tag.custom{background:var(--surface-3); color:var(--ink-soft);}
+.tag.fav{background:var(--protein-soft); color:#1746a8;}
+
+/* chips */
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px;}
+.chip{padding:8px 13px; background:var(--surface); border:1px solid var(--line-strong); border-radius:999px;
+  font-size:13px; font-weight:600; display:flex; align-items:center; gap:7px;}
+.chip:active{background:var(--surface-2);}
+.chip .qx{color:var(--ink-faint);}
+
+/* nutrient facts mini */
+.nf{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:14px 0;}
+.nf .c{background:var(--surface-2); border-radius:var(--r-md); padding:10px; text-align:center;}
+.nf .c b{display:block; font-size:18px; font-family:var(--display);}
+.nf .c span{font-size:11px; color:var(--ink-soft); font-weight:600;}
+.nf .c.p b{color:var(--protein);} .nf .c.c b{color:var(--carb);} .nf .c.f b{color:var(--fat);}
+
+/* recipe ingredient rows */
+.ingr{display:flex; align-items:center; gap:9px; padding:10px 0; border-bottom:1px solid var(--line);}
+.ingr .n{flex:1; font-size:14px; font-weight:500;}
+.ingr .a{font-size:13px; color:var(--ink-soft); white-space:nowrap;}
+.ingr .rm{color:var(--ink-faint); padding:4px;}
+
+/* data / charts */
+.rangebar{display:flex; gap:6px; margin-bottom:14px;}
+.rangebar button{flex:1; padding:8px; border-radius:10px; font-size:13px; font-weight:600; background:var(--surface-2); color:var(--ink-soft);}
+.rangebar button.on{background:var(--accent); color:#fff;}
+.chartwrap{position:relative; height:200px;}
+.stat3{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px;}
+.stat3 .s{text-align:center;}
+.stat3 .s b{font-family:var(--display); font-size:19px;}
+.stat3 .s span{font-size:11px; color:var(--ink-soft); display:block;}
+
+/* profile */
+.list .li{display:flex; align-items:center; justify-content:space-between; padding:13px 0; border-bottom:1px solid var(--line);}
+.list .li:last-child{border-bottom:none;}
+.list .li .lab{font-weight:500;}
+.list .li .v{color:var(--ink-soft); font-size:14px;}
+.goalcard{background:linear-gradient(135deg,#0F766E,#0b5c55); color:#fff; border:none;}
+.goalcard h2{color:rgba(255,255,255,.7);}
+.goalcard .big{font-family:var(--display); font-size:30px; font-weight:700;}
+.goalcard .sub{opacity:.85; font-size:13px; margin-top:2px;}
+.goalcard .gm{display:flex; gap:16px; margin-top:14px;}
+.goalcard .gm div b{display:block; font-family:var(--display); font-size:17px;}
+.goalcard .gm div span{font-size:11px; opacity:.8;}
+
+/* setup / login */
+.center-screen{min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; justify-content:center; padding:28px 22px; max-width:440px; margin:0 auto;}
+.brand{font-family:var(--display); font-weight:700; font-size:30px; letter-spacing:-.02em; margin-bottom:6px;}
+.brand .dot{color:var(--accent);}
+.lead{color:var(--ink-soft); margin-bottom:24px; line-height:1.5;}
+.codebox{background:var(--ink); color:#d9f2ee; font-family:ui-monospace,Menlo,monospace; font-size:12px;
+  padding:14px; border-radius:var(--r-md); overflow-x:auto; white-space:pre; margin:10px 0;}
+.steps{counter-reset:s; padding:0; margin:0; list-style:none;}
+.steps li{position:relative; padding:0 0 16px 40px; counter-increment:s;}
+.steps li::before{content:counter(s); position:absolute; left:0; top:-2px; width:26px; height:26px; border-radius:50%;
+  background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:700; font-size:13px; font-family:var(--display);}
+.steps li b{display:block; margin-bottom:2px;}
+.steps li span{color:var(--ink-soft); font-size:13.5px;}
+
+/* toast */
+.toast{position:fixed; left:50%; bottom:calc(96px + var(--safe-b)); transform:translateX(-50%) translateY(20px);
+  background:var(--ink); color:#fff; padding:11px 18px; border-radius:999px; font-size:13.5px; font-weight:600;
+  z-index:90; opacity:0; pointer-events:none; transition:all .3s; white-space:nowrap; box-shadow:var(--shadow-pop);}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+.muted{color:var(--ink-soft);} .small{font-size:12.5px;} .mt{margin-top:12px;} .mb{margin-bottom:12px;}
+.hide{display:none !important;}
+.spin{width:22px;height:22px;border:2.5px solid var(--line-strong);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;margin:24px auto;}
+@keyframes sp{to{transform:rotate(360deg);}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important;}}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<!-- ============ SETUP (no Firebase config yet) ============ -->
+<div id="setup" class="center-screen hide">
+  <div class="brand">Min Kostlog<span class="dot">.</span></div>
+  <p class="lead">Næsten klar. Appen gemmer dine data i din egen Firebase, så det synkroniserer mellem PC og telefon. Indsæt din Firebase-konfiguration én gang, så er du i gang.</p>
+  <ol class="steps">
+    <li><b>Opret et Firebase-projekt</b><span>console.firebase.google.com → Add project (gratis, intet kort).</span></li>
+    <li><b>Tilføj en web-app</b><span>Project settings → "Your apps" → web (&lt;/&gt;) ikonet. Kopiér <i>firebaseConfig</i>-objektet.</span></li>
+    <li><b>Slå Firestore + Authentication til</b><span>Firestore Database → Create. Authentication → Sign-in method → Email/Password → Enable.</span></li>
+    <li><b>Indsæt nøglerne i filen</b><span>Åbn denne fil og udskift <i>FIREBASE_CONFIG</i> øverst i scriptet med dine værdier. Se SETUP-guiden for resten.</span></li>
+  </ol>
+  <div class="codebox">const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBO0YXnp9-GJ26CbcgACYH2HOEiWxzZ5ZA",
+  authDomain: "dit-projekt.firebaseapp.com",
+  projectId: "dit-projekt",
+  …
+};</div>
+  <p class="small muted">Disse nøgler er ikke hemmelige — din data beskyttes af login + sikkerhedsregler, ikke af at skjule nøglen.</p>
+</div>
+
+<!-- ============ LOGIN ============ -->
+<div id="login" class="center-screen hide">
+  <div class="brand">Min Kostlog<span class="dot">.</span></div>
+  <p class="lead" id="loginLead">Log ind for at tilgå din kostlog på alle dine enheder.</p>
+  <div class="field"><label>E-mail</label><input id="liEmail" class="inp" type="email" autocomplete="username" placeholder="dig@eksempel.dk"></div>
+  <div class="field"><label>Adgangskode</label><input id="liPass" class="inp" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+  <button id="liBtn" class="btn">Log ind</button>
+  <button id="liToggle" class="btn ghost mt">Opret en konto i stedet</button>
+  <p id="liErr" class="small mt hide" style="color:var(--over)"></p>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="hide">
+
+  <!-- I DAG -->
+  <section id="s-today" class="screen active">
+    <div class="topbar">
+      <div class="title">I dag</div>
+      <div class="datenav">
+        <button id="dPrev">‹</button>
+        <div class="dlabel" id="dLabel">I dag<small id="dSub">—</small></div>
+        <button id="dNext">›</button>
+      </div>
+    </div>
+
+    <div class="card" id="summaryCard">
+      <div class="energy">
+        <div class="big num"><span id="kcalEaten">0</span> <small>/ <span id="kcalGoal">0</span> kcal</small></div>
+        <div class="right"><span id="kcalRemLabel">tilbage</span><b class="num" id="kcalRem">0</b></div>
+      </div>
+      <div class="ebar" id="kcalBarWrap"><span id="kcalBar" style="width:0%"></span></div>
+      <div class="macros">
+        <div class="macro p"><div class="mtop"><span class="mname"><span class="dot"></span>Protein</span><span class="mval num"><span id="pVal">0</span><small> /<span id="pGoal">0</span>g</small></span></div><div class="mbar"><span id="pBar" style="width:0%"></span></div></div>
+        <div class="macro c"><div class="mtop"><span class="mname"><span class="dot"></span>Kulhydrat</span><span class="mval num"><span id="cVal">0</span><small> /<span id="cGoal">0</span>g</small></span></div><div class="mbar"><span id="cBar" style="width:0%"></span></div></div>
+        <div class="macro f"><div class="mtop"><span class="mname"><span class="dot"></span>Fedt</span><span class="mval num"><span id="fVal">0</span><small> /<span id="fGoal">0</span>g</small></span></div><div class="mbar"><span id="fBar" style="width:0%"></span></div></div>
+      </div>
+      <div class="nf" id="extraNf" style="margin-bottom:0"></div>
+    </div>
+
+    <div class="chips" id="quickChips"></div>
+
+    <div id="meals"></div>
+
+    <div class="card tight">
+      <div class="row">
+        <div class="field" style="margin:0">
+          <label>Vægt i dag (kg)</label>
+          <input id="weightIn" class="inp num" inputmode="decimal" placeholder="—">
+        </div>
+        <div class="field" style="margin:0">
+          <label>Forbrændt (kcal)</label>
+          <input id="burnIn" class="inp num" inputmode="numeric" placeholder="—">
+        </div>
+      </div>
+      <p class="small muted" id="burnNote" style="margin:8px 0 0">Manuelt felt. Garmin-automatik kobles på senere.</p>
+    </div>
+  </section>
+
+  <!-- RETTER -->
+  <section id="s-recipes" class="screen">
+    <div class="topbar"><div class="title">Retter</div><button class="btn sm" id="newRecipeBtn">+ Ny ret</button></div>
+    <div id="recipeList"></div>
+  </section>
+
+  <!-- DATA -->
+  <section id="s-data" class="screen">
+    <div class="topbar"><div class="title">Data</div></div>
+    <div class="rangebar" id="rangeBar">
+      <button data-r="7" class="on">7 dage</button>
+      <button data-r="30">30 dage</button>
+      <button data-r="90">90 dage</button>
+    </div>
+    <div class="card"><div class="card-h"><h2>Vægt</h2><span class="small muted" id="weightTrend"></span></div><div class="chartwrap"><canvas id="weightChart"></canvas></div></div>
+    <div class="card"><div class="card-h"><h2>Kalorier</h2><span class="small muted">indtag vs. mål</span></div><div class="chartwrap"><canvas id="kcalChart"></canvas></div>
+      <div class="stat3" id="kcalStats"></div></div>
+    <div class="card"><div class="card-h"><h2>Makroer (g/dag)</h2></div><div class="chartwrap"><canvas id="macroChart"></canvas></div></div>
+  </section>
+
+  <!-- MIG -->
+  <section id="s-me" class="screen">
+    <div class="topbar"><div class="title">Mig</div></div>
+    <div class="card goalcard" id="goalCard">
+      <h2>Dagligt mål</h2>
+      <div class="big num"><span id="gKcal">0</span> kcal</div>
+      <div class="sub" id="gSub">Sæt et mål for at komme i gang</div>
+      <div class="gm">
+        <div><b class="num" id="gP">0g</b><span>Protein</span></div>
+        <div><b class="num" id="gC">0g</b><span>Kulhydrat</span></div>
+        <div><b class="num" id="gF">0g</b><span>Fedt</span></div>
+      </div>
+    </div>
+    <button class="btn mb" id="editGoalBtn">Rediger / nyt mål</button>
+
+    <div class="card">
+      <div class="card-h"><h2>Profil</h2></div>
+      <div class="list" id="profileList"></div>
+      <button class="btn sec mt" id="editProfileBtn">Rediger profil</button>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Tidligere mål</h2></div>
+      <div id="goalHistory"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Konto</h2></div>
+      <div class="list">
+        <div class="li"><span class="lab">Logget ind som</span><span class="v" id="acctEmail">—</span></div>
+        <div class="li"><span class="lab">Madvarer i din base</span><span class="v num" id="foodCount">—</span></div>
+      </div>
+      <button class="btn danger mt" id="logoutBtn">Log ud</button>
+    </div>
+    <p class="small muted" style="text-align:center;margin:18px 0 4px">Næringsdata fra DTU Fødevareinstituttet (frida.fooddata.dk) når Frida-import er tilføjet · produktdata fra Open Food Facts.</p>
+  </section>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <button data-nav="today" class="on"><span class="ni">◧</span><span class="nl">I dag</span></button>
+    <button data-nav="recipes"><span class="ni">❋</span><span class="nl">Retter</span></button>
+    <button data-nav="data"><span class="ni">📈</span><span class="nl">Data</span></button>
+    <button data-nav="me"><span class="ni">◍</span><span class="nl">Mig</span></button>
+  </nav>
+  <button class="fab" id="fab">+</button>
+</div>
+
+<!-- sheets host -->
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"><div class="sheet-grip"></div><div class="sheet-h"><h2 id="sheetTitle"></h2><button class="x" id="sheetClose">✕</button></div><div class="sheet-body" id="sheetBody"></div></div>
+
+<div class="toast" id="toast"></div>
+
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* =================================================================
+   1) INDSÆT DINE FIREBASE-NØGLER HER  (se SETUP-guiden)
+   ================================================================= */
+const FIREBASE_CONFIG = {
+  apiKey: "INDSÆT_HER",
+  authDomain: "INDSÆT_HER",
+  projectId: "INDSÆT_HER",
+  storageBucket: "INDSÆT_HER",
+  messagingSenderId: "INDSÆT_HER",
+  appId: "INDSÆT_HER"
+};
+/* ================================================================= */
+
+const $ = id => document.getElementById(id);
+const isConfigured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes("INDSÆT");
+
+let app, auth, db;
+const state = {
+  uid:null, profile:null, goal:null,
+  foods:[], recipes:[], favorites:[],
+  curDate: todayStr(), day:null, dayUnsub:null, range:7
+};
+
+const MEALS = [
+  {key:'morgen', name:'Morgenmad', ic:'☕'},
+  {key:'frokost', name:'Frokost', ic:'🥗'},
+  {key:'aften', name:'Aftensmad', ic:'🍽️'},
+  {key:'snack', name:'Snacks', ic:'🍎'}
+];
+const WEEKDAYS=['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
+const MONTHS=['jan.','feb.','mar.','apr.','maj','jun.','jul.','aug.','sep.','okt.','nov.','dec.'];
+
+/* ---------- utils ---------- */
+function todayStr(d=new Date()){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function parseDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function addDays(s,n){ const d=parseDate(s); d.setDate(d.getDate()+n); return todayStr(d); }
+function fmtDateLabel(s){
+  const d=parseDate(s), t=todayStr();
+  if(s===t) return 'I dag';
+  if(s===addDays(t,-1)) return 'I går';
+  if(s===addDays(t,1)) return 'I morgen';
+  return d.getDate()+'. '+MONTHS[d.getMonth()];
+}
+function round(n,dec=0){ const f=Math.pow(10,dec); return Math.round((Number(n)||0)*f)/f; }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1900); }
+function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); }
+function emptyNutr(){ return {kcal:0,protein:0,carb:0,fat:0,fiber:0,salt:0,sugar:0}; }
+function scaleNutr(per100, grams){ const f=grams/100, o={}; for(const k in per100){ o[k]=round((per100[k]||0)*f, k==='kcal'?0:1); } return o; }
+function sumNutr(list){ const s=emptyNutr(); list.forEach(e=>{ for(const k in s){ s[k]+=Number(e[k])||0; } }); for(const k in s) s[k]=round(s[k], k==='kcal'?0:1); return s; }
+
+/* ---------- sheet ---------- */
+function openSheet(title, html){
+  $('sheetTitle').textContent=title; $('sheetBody').innerHTML=html;
+  $('sheetBg').classList.add('show'); $('sheet').classList.add('show');
+}
+function closeSheet(){ $('sheetBg').classList.remove('show'); $('sheet').classList.remove('show'); }
+$('sheetBg').addEventListener('click', closeSheet);
+$('sheetClose').addEventListener('click', closeSheet);
+
+/* ---------- router ---------- */
+function go(view){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $('s-'+view).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on', b.dataset.nav===view));
+  window.scrollTo(0,0);
+  if(view==='data') renderData();
+  if(view==='recipes') renderRecipes();
+  if(view==='me') renderMe();
+}
+document.querySelectorAll('.nav button').forEach(b=> b.addEventListener('click', ()=>go(b.dataset.nav)) );
+
+/* ---------- Firestore paths ---------- */
+const P = {
+  profile:()=>doc(db,'users',state.uid),
+  goals:()=>collection(db,'users',state.uid,'goals'),
+  goal:(id)=>doc(db,'users',state.uid,'goals',id),
+  foods:()=>collection(db,'users',state.uid,'foods'),
+  food:(id)=>doc(db,'users',state.uid,'foods',id),
+  recipes:()=>collection(db,'users',state.uid,'recipes'),
+  recipe:(id)=>doc(db,'users',state.uid,'recipes',id),
+  favorites:()=>collection(db,'users',state.uid,'favorites'),
+  favorite:(id)=>doc(db,'users',state.uid,'favorites',id),
+  day:(d)=>doc(db,'users',state.uid,'days',d)
+};
+
+/* ---------- Startbase: almindelige danske madvarer (per 100 g) ----------
+   Cirka-værdier, så appen virker fra dag ét. Erstattes/udvides af Frida-import. */
+const SEED_FOODS = [
+  ["Rugbrød",259,8.5,42,3.3,7,1.0,1.5,[["skive",35]]],
+  ["Franskbrød",265,9,49,3,3,1.1,3,[["skive",30]]],
+  ["Havregryn",370,13,58,7,10,0,1,[["dl",35],["portion",60]]],
+  ["Pasta, kogt",158,5.8,31,0.9,2.2,0,0.8,[["dl",55],["portion",180]]],
+  ["Ris, kogt",130,2.7,28,0.3,0.4,0,0,[["dl",80],["portion",150]]],
+  ["Kartofler, kogte",76,2,17,0.1,1.8,0,0.8,[["stk",90]]],
+  ["Mælk, skummet",35,3.5,5,0.1,0,0.1,5,[["dl",103],["glas",200]]],
+  ["Mælk, letmælk",46,3.5,4.8,1.5,0,0.1,4.8,[["dl",103],["glas",200]]],
+  ["Mælk, sødmælk",63,3.4,4.6,3.5,0,0.1,4.6,[["dl",103],["glas",200]]],
+  ["Skyr, naturel",63,11,4,0.2,0,0.1,4,[["dl",105],["portion",200]]],
+  ["Ymer",69,5.5,4.3,3.5,0,0.1,4.3,[["dl",105]]],
+  ["Græsk yoghurt 10%",123,5.5,4,10,0,0.1,4,[["dl",105]]],
+  ["Hytteost 4%",98,12,2.5,4,0,0.6,2.5,[["spsk",30]]],
+  ["Æg",143,12.6,0.7,9.5,0,0.3,0.7,[["stk",58]]],
+  ["Kyllingebryst, råt",112,23,0,2,0,0.1,0,[["portion",150]]],
+  ["Hakket oksekød 8-12%",185,19,0,12,0,0.1,0,[["portion",125]]],
+  ["Hakket kylling/kalkun 7%",143,19,0,7,0,0.1,0,[["portion",125]]],
+  ["Laks",208,20,0,14,0,0.1,0,[["portion",125]]],
+  ["Torsk",82,18,0,0.7,0,0.2,0,[["portion",150]]],
+  ["Tun i vand, dåse",109,24,0,1,0,0.5,0,[["dåse",95]]],
+  ["Bacon, stegt",330,30,0,23,0,2.5,0,[["skive",10]]],
+  ["Pålæg, kylling",110,18,2,3,0,1.8,1,[["skive",15]]],
+  ["Leverpostej",230,9,5,19,0,1.0,1,[["skive",20]]],
+  ["Smør",737,0.7,0.6,81,0,1.2,0.6,[["klat",7],["tsk",5]]],
+  ["Olivenolie",884,0,0,100,0,0,0,[["spsk",13],["tsk",5]]],
+  ["Rapsolie",884,0,0,100,0,0,0,[["spsk",13],["tsk",5]]],
+  ["Ost 30+",290,28,0,20,0,1.5,0,[["skive",20]]],
+  ["Ost 45+",360,25,0,29,0,1.6,0,[["skive",20]]],
+  ["Fløde 38%",355,2.1,3,38,0,0.1,3,[["dl",100],["spsk",15]]],
+  ["Cremefraiche 18%",185,3,4,18,0,0.1,4,[["spsk",20]]],
+  ["Banan",89,1.1,23,0.3,2.6,0,12,[["stk",120]]],
+  ["Æble",52,0.3,14,0.2,2.4,0,10,[["stk",150]]],
+  ["Appelsin",47,0.9,12,0.1,2.4,0,9,[["stk",140]]],
+  ["Blåbær",57,0.7,14,0.3,2.4,0,10,[["dl",65],["portion",125]]],
+  ["Jordbær",33,0.7,8,0.3,2,0,5,[["portion",125]]],
+  ["Gulerod",41,0.9,10,0.2,2.8,0.1,5,[["stk",70]]],
+  ["Broccoli",34,2.8,7,0.4,2.6,0,1.7,[["portion",150]]],
+  ["Tomat",18,0.9,3.9,0.2,1.2,0,2.6,[["stk",90]]],
+  ["Agurk",15,0.7,3.6,0.1,0.5,0,1.7,[["skive",10]]],
+  ["Spinat",23,2.9,3.6,0.4,2.2,0.1,0.4,[["håndfuld",30]]],
+  ["Løg",40,1.1,9,0.1,1.7,0,4.2,[["stk",110]]],
+  ["Avocado",160,2,9,15,7,0,0.7,[["stk",150],["halv",75]]],
+  ["Linser, kogte",116,9,20,0.4,8,0,1.8,[["dl",80],["portion",150]]],
+  ["Kikærter, kogte",139,8.9,21,2.6,8,0.2,0,[["dl",80],["portion",150]]],
+  ["Sorte bønner, kogte",132,8.9,24,0.5,8.7,0,0.3,[["dl",80]]],
+  ["Mandler",604,21,9,52,12,0,4,[["håndfuld",25]]],
+  ["Peanutbutter",598,25,12,50,6,1.2,9,[["spsk",16]]],
+  ["Valle-proteinpulver",380,80,8,6,0,0.5,4,[["scoop",30]]],
+  ["Proteinbar (generisk)",350,33,28,11,5,0.8,2,[["stk",55]]],
+  ["Kaffe, sort",2,0.2,0,0,0,0,0,[["kop",240]]],
+  ["Cola",42,0,10.6,0,0,0,10.6,[["dåse",330],["glas",250]]],
+  ["Cola Zero",0.3,0,0,0,0,0,0,[["dåse",330]]],
+  ["Øl, pilsner 4.6%",43,0.5,3.5,0,0,0,0.4,[["flaske",330]]],
+  ["Rødvin",85,0.1,2.6,0,0,0,0.6,[["glas",150]]],
+  ["Ketchup",112,1.2,26,0.1,0.6,1.8,22,[["spsk",17]]],
+  ["Mayonnaise",680,1,2,75,0,1.2,2,[["spsk",14]]],
+  ["Honning",304,0.3,82,0,0.2,0,82,[["tsk",7]]],
+  ["Sukker",400,0,100,0,0,0,100,[["tsk",4],["spsk",12]]],
+  ["Mørk chokolade 70%",546,7.8,46,38,11,0.02,30,[["tern",10]]]
+].map(a=>({
+  id:'seed_'+a[0].toLowerCase().replace(/[^a-z0-9]+/g,'_'),
+  name:a[0], source:'seed',
+  per100:{kcal:a[1],protein:a[2],carb:a[3],fat:a[4],fiber:a[5],salt:a[6],sugar:a[7]},
+  portions:(a[8]||[]).map(p=>({label:p[0],grams:p[1]}))
+}));
+
+/* ---------- search across seed + custom ---------- */
+function searchFoods(qstr){
+  const q=qstr.trim().toLowerCase();
+  const all=[...state.foods, ...SEED_FOODS];
+  if(!q) return all.slice(0,40);
+  const starts=[], has=[];
+  for(const f of all){
+    const n=(f.name+' '+(f.brand||'')).toLowerCase();
+    if(n.startsWith(q)) starts.push(f);
+    else if(n.includes(q)) has.push(f);
+  }
+  return [...starts,...has].slice(0,50);
+}
+
+/* ===================== AUTH & LOAD ===================== */
+function boot(){
+  if(!isConfigured){ $('setup').classList.remove('hide'); return; }
+  app=initializeApp(FIREBASE_CONFIG);
+  auth=getAuth(app);
+  try{ db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}); }
+  catch(e){ db=initializeFirestore(app,{}); }
+  wireLogin();
+  onAuthStateChanged(auth, async (user)=>{
+    if(user){ try{ await onLogin(user); }catch(e){ console.error(e); toast('Fejl ved indlæsning'); } }
+    else { $('login').classList.remove('hide'); $('app').classList.add('hide'); }
+  });
+}
+let signupMode=false;
+function wireLogin(){
+  $('login').classList.remove('hide');
+  $('liToggle').addEventListener('click', ()=>{
+    signupMode=!signupMode;
+    $('liBtn').textContent = signupMode?'Opret konto':'Log ind';
+    $('liToggle').textContent = signupMode?'Jeg har allerede en konto':'Opret en konto i stedet';
+    $('loginLead').textContent = signupMode?'Opret din konto. Brug den samme på PC og telefon.':'Log ind for at tilgå din kostlog på alle dine enheder.';
+  });
+  $('liBtn').addEventListener('click', doLogin);
+  $('liPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+}
+async function doLogin(){
+  const em=$('liEmail').value.trim(), pw=$('liPass').value;
+  $('liErr').classList.add('hide');
+  if(!em||pw.length<6){ showLoginErr('Skriv e-mail og en adgangskode på mindst 6 tegn.'); return; }
+  $('liBtn').disabled=true;
+  try{
+    if(signupMode) await createUserWithEmailAndPassword(auth,em,pw);
+    else await signInWithEmailAndPassword(auth,em,pw);
+  }catch(e){
+    const m={'auth/invalid-credential':'Forkert e-mail eller adgangskode.','auth/email-already-in-use':'Der findes allerede en konto med den e-mail. Log ind i stedet.','auth/weak-password':'Adgangskoden er for svag (mindst 6 tegn).','auth/invalid-email':'Ugyldig e-mail.'};
+    showLoginErr(m[e.code]||('Kunne ikke logge ind: '+e.code));
+  }finally{ $('liBtn').disabled=false; }
+}
+function showLoginErr(t){ const e=$('liErr'); e.textContent=t; e.classList.remove('hide'); }
+
+async function onLogin(user){
+  state.uid=user.uid;
+  $('login').classList.add('hide'); $('setup').classList.add('hide'); $('app').classList.remove('hide');
+  $('acctEmail').textContent=user.email;
+  await loadProfile();
+  await Promise.all([loadGoals(), loadFoods(), loadRecipes(), loadFavorites()]);
+  subscribeDay(todayStr());
+  renderQuickChips();
+  go('today');
+  if(!state.goal){ setTimeout(()=>{ toast('Sæt dit mål under "Mig"'); }, 700); }
+}
+async function loadProfile(){
+  const s=await getDoc(P.profile());
+  if(s.exists()) state.profile=s.data();
+  else { state.profile={email:auth.currentUser.email, units:'metric', createdAt:Date.now()}; await setDoc(P.profile(), state.profile); }
+}
+async function loadGoals(){
+  const qs=await getDocs(query(P.goals(), orderBy('createdAt','desc')));
+  state.goals=qs.docs.map(d=>({id:d.id,...d.data()}));
+  state.goal=state.goals.find(g=>!g.endDate)||null;
+}
+async function loadFoods(){ const qs=await getDocs(P.foods()); state.foods=qs.docs.map(d=>({id:d.id,...d.data()})); }
+async function loadRecipes(){ try{const qs=await getDocs(query(P.recipes(),orderBy('createdAt','desc'))); state.recipes=qs.docs.map(d=>({id:d.id,...d.data()}));}catch(e){const qs=await getDocs(P.recipes()); state.recipes=qs.docs.map(d=>({id:d.id,...d.data()}));} }
+async function loadFavorites(){ const qs=await getDocs(P.favorites()); state.favorites=qs.docs.map(d=>({id:d.id,...d.data()})); }
+
+function subscribeDay(d){
+  if(state.dayUnsub) state.dayUnsub();
+  state.curDate=d;
+  state.dayUnsub=onSnapshot(P.day(d), snap=>{
+    state.day = snap.exists()? snap.data() : {date:d, entries:[], weight:null, burn:null};
+    if(!state.day.entries) state.day.entries=[];
+    renderToday();
+  }, err=>{ console.error(err); });
+}
+async function saveDay(){
+  const d={date:state.curDate, entries:state.day.entries||[], weight:state.day.weight??null, burn:state.day.burn??null};
+  state.day=d;
+  await setDoc(P.day(state.curDate), d);
+}
+
+/* ===================== TODAY ===================== */
+function changeDate(delta){ subscribeDay(addDays(state.curDate, delta)); }
+
+function renderToday(){
+  const d=state.day||{entries:[]};
+  $('dLabel').innerHTML = fmtDateLabel(state.curDate)+'<small>'+WEEKDAYS[parseDate(state.curDate).getDay()]+'</small>';
+  const tot=sumNutr(d.entries||[]);
+  const g=state.goal||{kcal:0,protein:0,carb:0,fat:0};
+  $('kcalEaten').textContent=tot.kcal;
+  $('kcalGoal').textContent=g.kcal||0;
+  const rem=(g.kcal||0)-tot.kcal;
+  $('kcalRem').textContent=Math.abs(rem);
+  $('kcalRemLabel').textContent=rem>=0?'tilbage':'over';
+  const pct=g.kcal? tot.kcal/g.kcal*100 : 0;
+  $('kcalBar').style.width=Math.min(100,pct)+'%';
+  $('kcalBarWrap').classList.toggle('over', pct>100);
+  setMacro('p',tot.protein,g.protein); setMacro('c',tot.carb,g.carb); setMacro('f',tot.fat,g.fat);
+  const net = tot.kcal - (d.burn||0);
+  $('extraNf').innerHTML =
+    nfCell('Fibre', round(tot.fiber)+'g') + nfCell('Sukker', round(tot.sugar)+'g') +
+    nfCell('Salt', round(tot.salt,1)+'g') + nfCell(d.burn?'Netto':'Forbrændt', d.burn?net+' kcal':'0');
+  // meals
+  let html='';
+  for(const m of MEALS){
+    const items=(d.entries||[]).filter(e=>e.meal===m.key);
+    const mk=items.reduce((a,e)=>a+(e.kcal||0),0);
+    html+='<div class="meal"><div class="meal-h"><div class="mt"><div class="ic">'+m.ic+'</div><h3>'+m.name+'</h3></div><span class="kc num">'+mk+' kcal</span></div>';
+    for(const e of items){
+      html+='<div class="entry"><div class="info"><div class="n">'+esc(e.name)+(e.brand?' · '+esc(e.brand):'')+'</div><div class="s num">'+e.grams+' g'+(e.unitLabel?' · '+esc(e.unitLabel):'')+' · P'+round(e.protein)+' K'+round(e.carb)+' F'+round(e.fat)+'</div></div><div class="kc num">'+e.kcal+'<small> kcal</small></div><button class="del" data-del="'+e.id+'">✕</button></div>';
+    }
+    html+='<div class="add-line"><button data-add="'+m.key+'">+ Tilføj</button>'+(items.length?'<button data-fav="'+m.key+'">★ Gem måltid</button>':'')+'</div></div>';
+  }
+  $('meals').innerHTML=html;
+  $('meals').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ state.day.entries=state.day.entries.filter(e=>e.id!==b.dataset.del); saveDay(); });
+  $('meals').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openAddFood(b.dataset.add));
+  $('meals').querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>saveMealAsFavorite(b.dataset.fav));
+  // weight / burn
+  if(document.activeElement!==$('weightIn')) $('weightIn').value = d.weight??'';
+  if(document.activeElement!==$('burnIn')) $('burnIn').value = d.burn??'';
+}
+function setMacro(k,val,goal){ $(k+'Val').textContent=round(val); $(k+'Goal').textContent=round(goal||0); $(k+'Bar').style.width=(goal? Math.min(100,val/goal*100):0)+'%'; }
+function nfCell(label,val){ return '<div class="c"><b class="num">'+val+'</b><span>'+label+'</span></div>'; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+$('dPrev').onclick=()=>changeDate(-1);
+$('dNext').onclick=()=>changeDate(1);
+$('weightIn').addEventListener('change', ()=>{ const v=parseFloat($('weightIn').value.replace(',','.')); state.day.weight=isNaN(v)?null:v; saveDay(); toast('Vægt gemt'); });
+$('burnIn').addEventListener('change', ()=>{ const v=parseInt($('burnIn').value); state.day.burn=isNaN(v)?null:v; saveDay(); });
+
+/* ===================== QUICK CHIPS (favoritter) ===================== */
+function renderQuickChips(){
+  let html='';
+  for(const f of state.favorites){ html+='<button class="chip" data-favadd="'+f.id+'">'+(f.emoji||'★')+' '+esc(f.name)+'</button>'; }
+  html+='<button class="chip" data-copy="1">⤺ Kopiér i går</button>';
+  $('quickChips').innerHTML=html;
+  $('quickChips').querySelectorAll('[data-favadd]').forEach(b=>b.onclick=()=>addFavoriteToDay(b.dataset.favadd));
+  $('quickChips').querySelectorAll('[data-copy]').forEach(b=>b.onclick=copyYesterday);
+}
+async function addFavoriteToDay(id){
+  const f=state.favorites.find(x=>x.id===id); if(!f) return;
+  f.items.forEach(it=>{ state.day.entries.push({...it, id:uid()}); });
+  await saveDay(); toast(f.name+' tilføjet');
+}
+async function copyYesterday(){
+  const prev=addDays(state.curDate,-1);
+  const s=await getDoc(P.day(prev));
+  if(!s.exists()||!(s.data().entries||[]).length){ toast('Ingen mad i går'); return; }
+  s.data().entries.forEach(e=>state.day.entries.push({...e,id:uid()}));
+  await saveDay(); toast('Kopieret fra i går');
+}
+async function saveMealAsFavorite(mealKey){
+  const items=(state.day.entries||[]).filter(e=>e.meal===mealKey).map(e=>({meal:e.meal,name:e.name,brand:e.brand||'',grams:e.grams,unitLabel:e.unitLabel||'',source:e.source||'custom',...scaleNutr({kcal:e.kcal*100/e.grams,protein:e.protein*100/e.grams,carb:e.carb*100/e.grams,fat:e.fat*100/e.grams,fiber:e.fiber*100/e.grams,salt:e.salt*100/e.grams,sugar:e.sugar*100/e.grams}, e.grams)}));
+  if(!items.length) return;
+  const name=prompt('Navn på favorit (fx "Morgenrutine"):', MEALS.find(m=>m.key===mealKey).name);
+  if(!name) return;
+  const ref=await addDoc(P.favorites(),{name,emoji:'⭐',items,createdAt:Date.now()});
+  state.favorites.push({id:ref.id,name,emoji:'⭐',items}); renderQuickChips(); toast('Favorit gemt');
+}
+
+/* ===================== ADD FOOD ===================== */
+let addCtx={meal:'morgen', onPick:null};
+function openAddFood(meal, onPick){
+  addCtx={meal, onPick:onPick||null};
+  openSheet('Tilføj mad', addFoodMarkup());
+  wireAddFood();
+  setTimeout(()=>$('foodSearch').focus(),250);
+  renderResults(searchFoods(''));
+}
+function addFoodMarkup(){
+  return ''+
+  '<div class="searchbar"><div class="field" style="margin:0 0 8px"><input id="foodSearch" class="inp" placeholder="Søg madvare…" autocomplete="off"></div>'+
+  '<div class="add-line" style="margin-bottom:4px"><button id="scanBtn">📷 Scan stregkode</button><button id="offBtn">🌐 Søg online</button></div></div>'+
+  '<div id="results"></div>';
+}
+function wireAddFood(){
+  $('foodSearch').addEventListener('input', e=>renderResults(searchFoods(e.target.value)));
+  $('scanBtn').onclick=startScan;
+  $('offBtn').onclick=()=>offTextSearch($('foodSearch').value);
+}
+function renderResults(list){
+  const tagMap={seed:['frida','Start'],frida:['frida','Frida'],off:['off','Produkt'],custom:['custom','Egen'],fav:['fav','Fav']};
+  if(!list.length){ $('results').innerHTML='<div class="empty"><div class="ge">🔎</div>Ingen match. Prøv "Søg online" eller scan en stregkode.</div>'; return; }
+  let html='';
+  list.forEach((f,i)=>{
+    const t=tagMap[f.source]||['custom','Egen'];
+    html+='<div class="res" data-i="'+i+'"><div class="info"><div class="n">'+esc(f.name)+(f.brand?' · '+esc(f.brand):'')+'</div><div class="s num">'+round(f.per100.kcal)+' kcal · P'+round(f.per100.protein)+' K'+round(f.per100.carb)+' F'+round(f.per100.fat)+' / 100g</div></div><span class="tag '+t[0]+'">'+t[1]+'</span></div>';
+  });
+  $('results').innerHTML=html;
+  $('results').querySelectorAll('.res').forEach(r=>r.onclick=()=>openAmount(list[+r.dataset.i]));
+}
+
+/* ----- Open Food Facts ----- */
+function mapOff(p){
+  const n=p.nutriments||{};
+  let kcal=n['energy-kcal_100g']; if(kcal==null && n['energy_100g']!=null) kcal=n['energy_100g']/4.184;
+  return { id:'off_'+(p.code||uid()), source:'off', barcode:p.code||'',
+    name:p.product_name_da||p.product_name||p.generic_name||'Ukendt produkt',
+    brand:(p.brands||'').split(',')[0]||'',
+    per100:{kcal:round(kcal||0),protein:round(n.proteins_100g||0,1),carb:round(n.carbohydrates_100g||0,1),fat:round(n.fat_100g||0,1),fiber:round(n.fiber_100g||0,1),salt:round(n.salt_100g||0,2),sugar:round(n.sugars_100g||0,1)},
+    portions:[] };
+}
+async function offBarcode(code){
+  $('results').innerHTML='<div class="spin"></div>';
+  try{
+    const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=code,product_name,product_name_da,generic_name,brands,nutriments');
+    const j=await r.json();
+    if(j.status===1 && j.product){ openAmount(mapOff(j.product), true); }
+    else { $('results').innerHTML='<div class="empty"><div class="ge">🤷</div>Produktet blev ikke fundet i Open Food Facts.<br>Du kan oprette den som egen madvare.</div>'+manualFoodBtn(); wireManual(); }
+  }catch(e){ $('results').innerHTML='<div class="empty">Kunne ikke nå Open Food Facts. Tjek nettet.</div>'; }
+}
+async function offTextSearch(qstr){
+  if(!qstr||qstr.trim().length<2){ toast('Skriv mindst 2 tegn'); return; }
+  $('results').innerHTML='<div class="spin"></div>';
+  try{
+    const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(qstr)+'&search_simple=1&action=process&json=1&page_size=25&fields=code,product_name,product_name_da,brands,nutriments&countries=Denmark');
+    const j=await r.json();
+    const list=(j.products||[]).filter(p=>(p.product_name||p.product_name_da)&&(p.nutriments&&(p.nutriments['energy-kcal_100g']!=null||p.nutriments['energy_100g']!=null))).map(mapOff);
+    if(!list.length){ $('results').innerHTML='<div class="empty"><div class="ge">🌐</div>Ingen produkter fundet online.</div>'+manualFoodBtn(); wireManual(); return; }
+    renderResults(list);
+  }catch(e){ $('results').innerHTML='<div class="empty">Kunne ikke søge online.</div>'; }
+}
+
+/* ----- barcode scan ----- */
+async function startScan(){
+  const ctx={meal:addCtx.meal, onPick:addCtx.onPick};
+  if(!('BarcodeDetector' in window)){
+    const code=prompt('Din browser kan ikke scanne direkte (typisk på iPhone). Indtast stregkoden i stedet:');
+    if(code) offBarcode(code.trim());
+    return;
+  }
+  openSheet('Scan stregkode','<div style="text-align:center"><video id="scanVid" playsinline style="width:100%;border-radius:14px;background:#000;aspect-ratio:4/3;object-fit:cover"></video><p class="muted small mt">Hold stregkoden inden for billedet</p><button class="btn ghost mt" id="manualBc">Indtast stregkode manuelt</button></div>');
+  $('manualBc').onclick=()=>{ const c=prompt('Stregkode:'); if(c){ stopScan(); offBarcode(c.trim()); } };
+  try{
+    const det=new window.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=$('scanVid'); v.srcObject=stream; await v.play(); scanStream=stream;
+    scanLoop=setInterval(async()=>{
+      try{ const codes=await det.detect(v); if(codes.length){ const c=codes[0].rawValue; stopScan(); openAddFood(ctx.meal, ctx.onPick); offBarcode(c); } }catch(_){}
+    },500);
+  }catch(e){ toast('Kunne ikke åbne kamera'); }
+}
+let scanStream=null, scanLoop=null;
+function stopScan(){ if(scanLoop){clearInterval(scanLoop);scanLoop=null;} if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;} }
+
+function manualFoodBtn(){ return '<button class="btn ghost mt" id="manualFood">+ Opret som egen madvare</button>'; }
+function wireManual(){ const b=$('manualFood'); if(b) b.onclick=openCustomFood; }
+
+/* ----- amount picker ----- */
+function openAmount(food, fromScan){
+  const hasP=food.portions&&food.portions.length;
+  let html='<div style="font-weight:600;font-size:17px;margin:2px 0 2px">'+esc(food.name)+'</div>'+
+    (food.brand?'<div class="muted small mb">'+esc(food.brand)+'</div>':'<div class="mb"></div>')+
+    '<div class="seg mb" id="unitSeg"><button data-u="g" class="on">Gram</button>'+(hasP?'<button data-u="p">Portion</button>':'')+'</div>'+
+    '<div id="gWrap"><div class="field"><label>Mængde (gram)</label><input id="gAmt" class="inp num" inputmode="decimal" value="100"></div></div>'+
+    (hasP?'<div id="pWrap" class="hide"><div class="row"><div class="field"><label>Antal</label><input id="pCnt" class="inp num" inputmode="decimal" value="1"></div><div class="field"><label>Portion</label><select id="pSel" class="inp">'+food.portions.map((p,i)=>'<option value="'+i+'">'+esc(p.label)+' ('+p.grams+'g)</option>').join('')+'</select></div></div></div>':'')+
+    '<div class="field"><label>Måltid</label><select id="mealSel" class="inp">'+MEALS.map(m=>'<option value="'+m.key+'"'+(m.key===addCtx.meal?' selected':'')+'>'+m.name+'</option>').join('')+'</select></div>'+
+    '<div class="nf" id="liveNf"></div>'+
+    '<button class="btn" id="addBtn">Tilføj</button>';
+  openSheet(fromScan?'Scannet produkt':'Tilføj mad', html);
+  const calc=()=>{
+    const u=$('unitSeg').querySelector('.on').dataset.u;
+    let grams=100, label='';
+    if(u==='g'){ grams=parseFloat(($('gAmt').value||'0').replace(',','.'))||0; }
+    else { const cnt=parseFloat(($('pCnt').value||'0').replace(',','.'))||0; const p=food.portions[+$('pSel').value]; grams=cnt*p.grams; label=cnt+'× '+p.label; }
+    const n=scaleNutr(food.per100, grams);
+    $('liveNf').innerHTML=nfBig('kcal',n.kcal)+nfBig('P',n.protein,'p')+nfBig('K',n.carb,'c')+nfBig('F',n.fat,'f');
+    return {grams,label,n};
+  };
+  $('unitSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('unitSeg').querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); $('gWrap').classList.toggle('hide',b.dataset.u!=='g'); if($('pWrap'))$('pWrap').classList.toggle('hide',b.dataset.u!=='p'); calc(); });
+  ['gAmt','pCnt','pSel'].forEach(id=>{ if($(id)) $(id).addEventListener('input',calc); });
+  calc();
+  $('addBtn').onclick=async()=>{
+    const {grams,label,n}=calc(); if(grams<=0){ toast('Skriv en mængde'); return; }
+    const meal=$('mealSel').value;
+    if(food.source==='off' && !state.foods.find(f=>f.barcode===food.barcode && food.barcode)){ try{ const ref=await addDoc(P.foods(),{name:food.name,brand:food.brand,source:'off',barcode:food.barcode,per100:food.per100,portions:[],createdAt:Date.now()}); state.foods.push({id:ref.id,...food}); }catch(_){} }
+    if(addCtx.onPick){ addCtx.onPick(food, grams, label, n); closeSheet(); return; }
+    state.day.entries.push({id:uid(),meal,name:food.name,brand:food.brand||'',grams:round(grams,1),unitLabel:label,source:food.source||'custom',...n});
+    await saveDay(); closeSheet(); toast('Tilføjet');
+  };
+}
+function nfBig(label,val,cls){ return '<div class="c '+(cls||'')+'"><b class="num">'+round(val,label==='kcal'?0:1)+'</b><span>'+label+(label==='kcal'?'':'g')+'</span></div>'; }
+$('fab').onclick=()=>{ if($('s-today').classList.contains('active')) openAddFood('morgen'); else { go('today'); openAddFood('morgen'); } };
+
+/* ----- custom food ----- */
+function openCustomFood(){
+  const html='<div class="field"><label>Navn</label><input id="cfName" class="inp" placeholder="fx Mormors frikadeller"></div>'+
+    '<div class="field"><label>Mærke (valgfrit)</label><input id="cfBrand" class="inp"></div>'+
+    '<p class="small muted mb">Næring pr. 100 g:</p>'+
+    '<div class="row"><div class="field"><label>Kcal</label><input id="cfKcal" class="inp num" inputmode="numeric" value="0"></div><div class="field"><label>Protein</label><input id="cfP" class="inp num" inputmode="decimal" value="0"></div></div>'+
+    '<div class="row"><div class="field"><label>Kulhydrat</label><input id="cfC" class="inp num" inputmode="decimal" value="0"></div><div class="field"><label>Fedt</label><input id="cfF" class="inp num" inputmode="decimal" value="0"></div></div>'+
+    '<div class="row"><div class="field"><label>Fibre</label><input id="cfFib" class="inp num" inputmode="decimal" value="0"></div><div class="field"><label>Sukker</label><input id="cfSug" class="inp num" inputmode="decimal" value="0"></div></div>'+
+    '<div class="field"><label>Salt (g)</label><input id="cfSalt" class="inp num" inputmode="decimal" value="0"></div>'+
+    '<button class="btn" id="cfSave">Gem madvare</button>';
+  openSheet('Ny madvare', html);
+  $('cfSave').onclick=async()=>{
+    const name=$('cfName').value.trim(); if(!name){ toast('Skriv et navn'); return; }
+    const per100={kcal:+$('cfKcal').value||0,protein:+$('cfP').value||0,carb:+$('cfC').value||0,fat:+$('cfF').value||0,fiber:+$('cfFib').value||0,salt:+$('cfSalt').value||0,sugar:+$('cfSug').value||0};
+    const food={name,brand:$('cfBrand').value.trim(),source:'custom',per100,portions:[],createdAt:Date.now()};
+    const ref=await addDoc(P.foods(),food); food.id=ref.id; state.foods.push(food);
+    toast('Gemt'); openAmount(food);
+  };
+}
+
+/* ===================== RETTER ===================== */
+function recipeP100(r){ const tg=r.totalGrams||0; if(!tg) return emptyNutr(); const o={}; for(const k in r.total) o[k]=round(r.total[k]/tg*100, k==='kcal'?0:1); return o; }
+function renderRecipes(){
+  if(!state.recipes.length){ $('recipeList').innerHTML='<div class="empty"><div class="ge">❋</div>Ingen retter endnu.<br>Byg en ret af ingredienser, så kan du logge den med ét tryk.</div>'; return; }
+  let html='';
+  for(const r of state.recipes){
+    const per=r.perServing||emptyNutr();
+    html+='<div class="card"><div class="card-h" style="margin-bottom:8px"><h2 style="font-size:15px;text-transform:none;letter-spacing:0;color:var(--ink);font-family:var(--display)">'+esc(r.name)+'</h2><span class="small muted">'+r.servings+' port.</span></div>'+
+      '<div class="nf" style="margin:0 0 12px">'+nfBig('kcal',per.kcal)+nfBig('P',per.protein,'p')+nfBig('K',per.carb,'c')+nfBig('F',per.fat,'f')+'</div><p class="small muted" style="margin:-6px 0 12px">pr. portion</p>'+
+      '<div class="add-line"><button data-rlog="'+r.id+'" style="border-style:solid;background:var(--accent-soft);color:var(--accent-press);border-color:transparent">+ Log</button><button data-redit="'+r.id+'">Rediger</button><button data-rdel="'+r.id+'">Slet</button></div></div>';
+  }
+  $('recipeList').innerHTML=html;
+  $('recipeList').querySelectorAll('[data-rlog]').forEach(b=>b.onclick=()=>logRecipe(b.dataset.rlog));
+  $('recipeList').querySelectorAll('[data-redit]').forEach(b=>b.onclick=()=>openRecipeBuilder(state.recipes.find(r=>r.id===b.dataset.redit)));
+  $('recipeList').querySelectorAll('[data-rdel]').forEach(b=>b.onclick=async()=>{ if(confirm('Slet retten?')){ await deleteDoc(P.recipe(b.dataset.rdel)); state.recipes=state.recipes.filter(r=>r.id!==b.dataset.rdel); renderRecipes(); }});
+}
+function logRecipe(id){
+  const r=state.recipes.find(x=>x.id===id); if(!r) return;
+  const perServG=(r.totalGrams||0)/(r.servings||1);
+  const food={name:r.name,source:'recipe',per100:recipeP100(r),portions:[{label:'portion',grams:round(perServG)}]};
+  addCtx={meal:'aften',onPick:null}; openAmount(food);
+}
+let recipeDraft=null;
+function openRecipeBuilder(existing){
+  recipeDraft = existing? JSON.parse(JSON.stringify(existing)) : {name:'',servings:4,ingredients:[]};
+  renderRecipeSheet();
+}
+function renderRecipeSheet(){
+  const r=recipeDraft;
+  const total=sumNutr(r.ingredients); const tg=r.ingredients.reduce((a,i)=>a+(i.grams||0),0);
+  const per = tg? (function(){const s=r.servings||1; const o={}; for(const k in total)o[k]=round(total[k]/s,k==='kcal'?0:1); return o;})() : emptyNutr();
+  let html='<div class="field"><label>Navn på ret</label><input id="rName" class="inp" value="'+esc(r.name)+'" placeholder="fx Kylling i karry"></div>'+
+    '<div class="field"><label>Antal portioner</label><input id="rServ" class="inp num" inputmode="numeric" value="'+(r.servings||4)+'"></div>'+
+    '<div class="card-h" style="margin:6px 0 2px"><h2>Ingredienser</h2><button class="btn sm" id="rAddIng">+ Tilføj</button></div>';
+  if(!r.ingredients.length) html+='<p class="muted small mb">Ingen ingredienser endnu.</p>';
+  r.ingredients.forEach((i,idx)=>{ html+='<div class="ingr"><span class="n">'+esc(i.name)+'</span><span class="a num">'+i.grams+'g · '+i.kcal+' kcal</span><button class="rm" data-ri="'+idx+'">✕</button></div>'; });
+  html+='<div class="nf mt">'+nfBig('kcal',per.kcal)+nfBig('P',per.protein,'p')+nfBig('K',per.carb,'c')+nfBig('F',per.fat,'f')+'</div><p class="small muted" style="margin:-6px 0 14px">pr. portion (i alt '+round(tg)+' g)</p>'+
+    '<button class="btn" id="rSave">Gem ret</button>';
+  openSheet(r.name?'Rediger ret':'Ny ret', html);
+  $('rName').addEventListener('input',e=>r.name=e.target.value);
+  $('rServ').addEventListener('input',e=>{ r.servings=Math.max(1,parseInt(e.target.value)||1); });
+  $('rAddIng').onclick=()=>{ openAddFood('aften', (food,grams,label,n)=>{ r.ingredients.push({name:food.name,grams:round(grams,1),...n}); renderRecipeSheet(); }); };
+  $('sheetBody').querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>{ r.ingredients.splice(+b.dataset.ri,1); renderRecipeSheet(); });
+  $('rSave').onclick=saveRecipe;
+}
+async function saveRecipe(){
+  const r=recipeDraft; r.name=$('rName').value.trim(); if(!r.name){ toast('Skriv et navn'); return; }
+  if(!r.ingredients.length){ toast('Tilføj mindst én ingrediens'); return; }
+  const total=sumNutr(r.ingredients); const totalGrams=round(r.ingredients.reduce((a,i)=>a+(i.grams||0),0),1);
+  const perServing={}; for(const k in total) perServing[k]=round(total[k]/(r.servings||1), k==='kcal'?0:1);
+  const data={name:r.name,servings:r.servings||1,ingredients:r.ingredients,total,totalGrams,perServing,createdAt:r.createdAt||Date.now()};
+  if(r.id){ await updateDoc(P.recipe(r.id), data); const i=state.recipes.findIndex(x=>x.id===r.id); state.recipes[i]={id:r.id,...data}; }
+  else { const ref=await addDoc(P.recipes(),data); state.recipes.unshift({id:ref.id,...data}); }
+  closeSheet(); renderRecipes(); toast('Ret gemt');
+}
+$('newRecipeBtn').onclick=()=>openRecipeBuilder(null);
+
+/* ===================== DATA / GRAFER ===================== */
+let chartsLib=null; const dayCache={}; const chartInst={};
+function loadChart(){ return new Promise((res,rej)=>{ if(window.Chart){res(window.Chart);return;} const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js'; s.onload=()=>res(window.Chart); s.onerror=rej; document.head.appendChild(s); }); }
+document.querySelectorAll('#rangeBar button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#rangeBar button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); state.range=+b.dataset.r; renderData(); });
+async function fetchDay(dstr){ if(dayCache[dstr]) return dayCache[dstr]; const s=await getDoc(P.day(dstr)); const d=s.exists()?s.data():{entries:[],weight:null,burn:null}; dayCache[dstr]=d; return d; }
+async function renderData(){
+  let Chart; try{ Chart=await loadChart(); }catch(e){ $('s-data').querySelectorAll('.chartwrap').forEach(c=>c.innerHTML='<p class="muted small">Graf kunne ikke indlæses (intet net?).</p>'); return; }
+  const N=state.range, dates=[]; for(let i=N-1;i>=0;i--) dates.push(addDays(todayStr(),-i));
+  const days=await Promise.all(dates.map(fetchDay));
+  const labels=dates.map(s=>{const d=parseDate(s); return d.getDate()+'/'+(d.getMonth()+1);});
+  const weights=days.map(d=>d.weight??null);
+  const kcal=days.map(d=>sumNutr(d.entries||[]).kcal);
+  const prot=days.map(d=>round(sumNutr(d.entries||[]).protein));
+  const carb=days.map(d=>round(sumNutr(d.entries||[]).carb));
+  const fat=days.map(d=>round(sumNutr(d.entries||[]).fat));
+  const goalK=state.goal?state.goal.kcal:null;
+  const css=getComputedStyle(document.documentElement);
+  const col=n=>css.getPropertyValue(n).trim();
+  const baseOpts=(extra={})=>Object.assign({responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,color:col('--ink-faint'),font:{size:10}}},y:{grid:{color:col('--line')},ticks:{color:col('--ink-faint'),font:{size:10}}}}},extra);
+  const mk=(id,cfg)=>{ if(chartInst[id])chartInst[id].destroy(); chartInst[id]=new Chart($(id),cfg); };
+  // weight
+  const wVals=weights.filter(v=>v!=null);
+  $('weightTrend').textContent = wVals.length>=2? (round(wVals[wVals.length-1]-wVals[0],1)>0?'+':'')+round(wVals[wVals.length-1]-wVals[0],1)+' kg' : '';
+  mk('weightChart',{type:'line',data:{labels,datasets:[{data:weights,borderColor:col('--accent'),backgroundColor:'rgba(15,118,110,.08)',borderWidth:2.5,tension:.35,spanGaps:true,fill:true,pointRadius:3,pointBackgroundColor:col('--accent')}]},options:baseOpts({scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,color:col('--ink-faint'),font:{size:10}}},y:{grid:{color:col('--line')},ticks:{color:col('--ink-faint'),font:{size:10}}}}})});
+  // kcal bars + goal line
+  const kcalDs=[{type:'bar',data:kcal,backgroundColor:kcal.map(v=>goalK&&v>goalK?col('--over'):col('--accent')),borderRadius:5,maxBarThickness:26}];
+  if(goalK) kcalDs.push({type:'line',data:labels.map(()=>goalK),borderColor:col('--ink-faint'),borderDash:[5,4],borderWidth:1.5,pointRadius:0});
+  mk('kcalChart',{data:{labels,datasets:kcalDs},options:baseOpts()});
+  const logged=kcal.filter(v=>v>0); const avg=logged.length?Math.round(logged.reduce((a,b)=>a+b,0)/logged.length):0;
+  $('kcalStats').innerHTML='<div class="s"><b class="num">'+avg+'</b><span>gns. kcal</span></div><div class="s"><b class="num">'+(goalK||'—')+'</b><span>mål</span></div><div class="s"><b class="num">'+logged.length+'</b><span>dage logget</span></div>';
+  // macros lines
+  mk('macroChart',{type:'line',data:{labels,datasets:[
+    {label:'Protein',data:prot,borderColor:col('--protein'),borderWidth:2,tension:.3,pointRadius:0},
+    {label:'Kulhydrat',data:carb,borderColor:col('--carb'),borderWidth:2,tension:.3,pointRadius:0},
+    {label:'Fedt',data:fat,borderColor:col('--fat'),borderWidth:2,tension:.3,pointRadius:0}]},options:baseOpts({plugins:{legend:{display:true,labels:{boxWidth:10,boxHeight:10,usePointStyle:true,color:col('--ink-soft'),font:{size:11}}}}})});
+}
+
+/* ===================== MIG / MÅL / PROFIL ===================== */
+const ACT=['','Stillesiddende','Let aktiv','Moderat aktiv','Aktiv','Meget aktiv'];
+function renderMe(){
+  const g=state.goal;
+  if(g){ $('gKcal').textContent=g.kcal; $('gSub').textContent=g.name||({lose:'Vægttab',maintain:'Vedligehold',gain:'Vægtøgning'}[g.mode]||'Mål'); $('gP').textContent=round(g.protein)+'g'; $('gC').textContent=round(g.carb)+'g'; $('gF').textContent=round(g.fat)+'g'; }
+  else { $('gKcal').textContent='0'; $('gSub').textContent='Sæt et mål for at komme i gang'; $('gP').textContent='0g'; $('gC').textContent='0g'; $('gF').textContent='0g'; }
+  const p=state.profile||{};
+  const age=p.birthYear? (new Date().getFullYear()-p.birthYear):null;
+  $('profileList').innerHTML=
+    li('Navn',p.name||'—')+li('Køn',p.sex==='K'?'Kvinde':p.sex==='M'?'Mand':'—')+
+    li('Alder',age?age+' år':'—')+li('Højde',p.heightCm?p.heightCm+' cm':'—')+
+    li('Vægt',p.weightKg?p.weightKg+' kg':'—')+li('Aktivitet',ACT[p.activity]||'—');
+  $('foodCount').textContent=state.foods.length+SEED_FOODS.length;
+  // history (closed goals)
+  const closed=(state.goals||[]).filter(x=>x.endDate);
+  $('goalHistory').innerHTML = closed.length? closed.map(x=>'<div class="li" style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)"><div><div style="font-weight:600">'+esc(x.name||'Mål')+'</div><div class="small muted">'+fmtRange(x)+'</div></div><div class="num" style="font-weight:600">'+x.kcal+' kcal</div></div>').join('') : '<p class="muted small">Ingen afsluttede mål endnu.</p>';
+}
+function li(lab,val){ return '<div class="li"><span class="lab">'+lab+'</span><span class="v">'+esc(val)+'</span></div>'; }
+function fmtRange(g){ const s=g.startDate?fmtShort(g.startDate):'?'; const e=g.endDate?fmtShort(g.endDate):'nu'; return s+' – '+e; }
+function fmtShort(s){ const d=parseDate(s); return d.getDate()+'. '+MONTHS[d.getMonth()]+' '+String(d.getFullYear()).slice(2); }
+
+$('editProfileBtn').onclick=()=>{
+  const p=state.profile||{};
+  const html='<div class="field"><label>Navn</label><input id="pfName" class="inp" value="'+esc(p.name||'')+'"></div>'+
+    '<div class="field"><label>Køn</label><div class="seg" id="pfSex"><button data-v="M"'+(p.sex==='M'?' class="on"':'')+'>Mand</button><button data-v="K"'+(p.sex==='K'?' class="on"':'')+'>Kvinde</button></div></div>'+
+    '<div class="row"><div class="field"><label>Fødselsår</label><input id="pfYear" class="inp num" inputmode="numeric" value="'+(p.birthYear||'')+'"></div><div class="field"><label>Højde (cm)</label><input id="pfH" class="inp num" inputmode="numeric" value="'+(p.heightCm||'')+'"></div></div>'+
+    '<div class="field"><label>Nuværende vægt (kg)</label><input id="pfW" class="inp num" inputmode="decimal" value="'+(p.weightKg||'')+'"></div>'+
+    '<div class="field"><label>Aktivitetsniveau</label><select id="pfAct" class="inp">'+[1,2,3,4,5].map(n=>'<option value="'+n+'"'+((p.activity||2)==n?' selected':'')+'>'+ACT[n]+'</option>').join('')+'</select></div>'+
+    '<button class="btn" id="pfSave">Gem profil</button>';
+  openSheet('Rediger profil', html);
+  let sex=p.sex||'M'; $('pfSex').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('pfSex').querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); sex=b.dataset.v; });
+  $('pfSave').onclick=async()=>{
+    const upd={name:$('pfName').value.trim(),sex,birthYear:+$('pfYear').value||null,heightCm:+$('pfH').value||null,weightKg:parseFloat(($('pfW').value||'').replace(',','.'))||null,activity:+$('pfAct').value};
+    state.profile=Object.assign(state.profile||{},upd); await setDoc(P.profile(),state.profile,{merge:true}); closeSheet(); renderMe(); toast('Profil gemt');
+  };
+};
+
+$('editGoalBtn').onclick=openGoalEditor;
+function openGoalEditor(){
+  const g=state.goal||{}; const p=state.profile||{};
+  const html='<div class="field"><label>Navn på mål</label><input id="goName" class="inp" value="'+esc(g.name||'')+'" placeholder="fx Vægttab forår 2026"></div>'+
+    '<div class="field"><label>Retning</label><div class="seg" id="goMode"><button data-v="lose"'+(g.mode==='lose'?' class="on"':(!g.mode?'':''))+'>Tabe</button><button data-v="maintain"'+(g.mode==='maintain'||!g.mode?' class="on"':'')+'>Vedligehold</button><button data-v="gain"'+(g.mode==='gain'?' class="on"':'')+'>Tage på</button></div></div>'+
+    '<div class="field"><label>Tempo (kg/uge)</label><select id="goRate" class="inp"><option value="0.25">Roligt · 0,25</option><option value="0.5" selected>Normalt · 0,5</option><option value="0.75">Hurtigt · 0,75</option></select></div>'+
+    '<div class="row"><div class="field"><label>Protein (g/kg)</label><input id="goPpk" class="inp num" inputmode="decimal" value="1.8"></div><div class="field"><label>Fedt (% af kcal)</label><input id="goFat" class="inp num" inputmode="numeric" value="30"></div></div>'+
+    '<button class="btn sec mb" id="goCalc">⚡ Beregn forslag</button>'+
+    '<p class="small muted mb">…eller skriv dine egne tal:</p>'+
+    '<div class="row"><div class="field"><label>Kcal</label><input id="goKcal" class="inp num" inputmode="numeric" value="'+(g.kcal||'')+'"></div><div class="field"><label>Protein (g)</label><input id="goP" class="inp num" inputmode="numeric" value="'+(g.protein||'')+'"></div></div>'+
+    '<div class="row"><div class="field"><label>Kulhydrat (g)</label><input id="goC" class="inp num" inputmode="numeric" value="'+(g.carb||'')+'"></div><div class="field"><label>Fedt (g)</label><input id="goF" class="inp num" inputmode="numeric" value="'+(g.fat||'')+'"></div></div>'+
+    (state.goal?'<label class="li" style="border:none;padding:6px 0"><span class="lab">Start nyt mål (gem nuværende i historik)</span><input type="checkbox" id="goNew" style="width:22px;height:22px"></label>':'')+
+    '<button class="btn" id="goSave">Gem mål</button>';
+  openSheet(state.goal?'Rediger mål':'Nyt mål', html);
+  let mode=g.mode||'maintain';
+  $('goMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('goMode').querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); mode=b.dataset.v; });
+  $('goCalc').onclick=()=>{
+    const w=p.weightKg; if(!w){ toast('Sæt din vægt i profilen først'); return; }
+    const res=calcGoal(p,w,mode,parseFloat($('goRate').value),parseFloat($('goPpk').value)||1.8,parseFloat($('goFat').value)||30);
+    $('goKcal').value=res.kcal; $('goP').value=res.protein; $('goC').value=res.carb; $('goF').value=res.fat; toast('Forslag beregnet — du kan rette det');
+  };
+  $('goSave').onclick=async()=>{
+    const data={name:$('goName').value.trim()||({lose:'Vægttab',maintain:'Vedligehold',gain:'Vægtøgning'}[mode]),mode,kcal:+$('goKcal').value||0,protein:+$('goP').value||0,carb:+$('goC').value||0,fat:+$('goF').value||0};
+    if(!data.kcal){ toast('Skriv eller beregn et kcal-mål'); return; }
+    const startNew = $('goNew')? $('goNew').checked : true;
+    if(state.goal && !startNew){ await updateDoc(P.goal(state.goal.id), data); Object.assign(state.goal,data); }
+    else {
+      if(state.goal){ await updateDoc(P.goal(state.goal.id), {endDate:todayStr()}); state.goal.endDate=todayStr(); }
+      const nd={...data,startDate:todayStr(),endDate:null,createdAt:Date.now()};
+      const ref=await addDoc(P.goals(),nd); state.goals.unshift({id:ref.id,...nd}); state.goal={id:ref.id,...nd};
+    }
+    await setDoc(P.profile(),{currentGoalId:state.goal.id},{merge:true});
+    closeSheet(); renderMe(); renderToday(); toast('Mål gemt');
+  };
+}
+function calcGoal(p,w,mode,rate,ppk,fatPct){
+  const age=p.birthYear?(new Date().getFullYear()-p.birthYear):30;
+  const bmr=10*w+6.25*(p.heightCm||175)-5*age+(p.sex==='K'?-161:5);
+  const act={1:1.2,2:1.375,3:1.55,4:1.725,5:1.9}[p.activity||2];
+  let tdee=bmr*act; const perDay=rate*7700/7;
+  if(mode==='lose') tdee-=perDay; if(mode==='gain') tdee+=perDay;
+  const kcal=Math.max(1000,Math.round(tdee/10)*10);
+  const protein=Math.round(ppk*w); const fat=Math.round(kcal*fatPct/100/9);
+  const carb=Math.max(0,Math.round((kcal-protein*4-fat*9)/4));
+  return {kcal,protein,carb,fat};
+}
+
+$('logoutBtn').onclick=async()=>{ if(state.dayUnsub)state.dayUnsub(); await signOut(auth); location.reload(); };
+
+/* ===================== START ===================== */
+boot();
+</script>
+</body>
+</html>
